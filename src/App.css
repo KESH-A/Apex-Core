@@ -32,3 +32,26 @@
 .animate-curtain {
   animation: slideCurtain 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
 }
+
+
+
+
+@keyframes growRight {
+  0% {
+    width: 0%;
+  }
+}
+
+@keyframes growUp {
+  0% {
+    height: 0%;
+  }
+}
+
+.animate-grow-right {
+  animation: growRight 3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-grow-up {
+  animation: growUp 3s cubic-bezier(0.16, 1, 0.3, 1)  backwards;
+}
