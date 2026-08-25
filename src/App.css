@@ -55,3 +55,20 @@
 .animate-grow-up {
   animation: growUp 3s cubic-bezier(0.16, 1, 0.3, 1)  backwards;
 }
+
+
+
+
+
+@keyframes circleFill {
+  from {
+    stroke-dasharray: 0, 100;
+  }
+  to {
+    stroke-dasharray: 80, 100;
+  }
+}
+
+.animate-circle-progress {
+  animation: circleFill 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

@@ -21,7 +21,9 @@ import {
 } from 'lucide-react'
 
 function App() {
-  const [activeTab, setActiveTab] = useState("Home")
+  const [activeTab, setActiveTab] = useState(() => {
+  return localStorage.getItem('apex_active_tab') || 'Home'
+})
   const [isAnimating, setIsAnimating] = useState(false)
   const [count, setCount] = useState(0)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -36,22 +38,23 @@ function App() {
     { icon: Settings, label: 'Settings' },
   ]
 
-  const handleTabChange = (label) => {
-    setAnimateBars(false); 
-    setIsAnimating(true); 
+ const handleTabChange = (label) => {
+  setAnimateBars(false); 
+  setIsAnimating(true); 
 
-    setTimeout(() => {
-      setActiveTab(label); 
-      setDashboardKey(prev => prev + 1);
-    }, 300);
+  setTimeout(() => {
+    setActiveTab(label); 
+    localStorage.setItem('apex_active_tab', label);
+    setDashboardKey(prev => prev + 1);
+  }, 300);
 
+  setTimeout(() => {
+    setIsAnimating(false); 
     setTimeout(() => {
-      setIsAnimating(false); 
-      setTimeout(() => {
-        setAnimateBars(true);
-      }, 100);
-    }, 600);
-  };
+      setAnimateBars(true);
+    }, 100);
+  }, 600);
+};
 
   useEffect(() => {
     if (activeTab === 'Dashboard') {
@@ -359,18 +362,443 @@ function App() {
         </div>
         )}
 
-        {activeTab === "Workouts" && (
-          <section className="p-10 min-h-screen flex flex-col items-center justify-center">
-            <h1 className="text-5xl font-black text-orange-500 mb-4">WORKOUTS</h1>
-            <p className="text-slate-400">All training programs and exercise guides.</p>
-          </section>
+{activeTab === "Workouts" && (
+          <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 animate-fadeIn">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
+              <div>
+                <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-400">
+                  WORKOUT ROUTINES
+                </h1>
+                <p className="text-slate-400 mt-1 font-light">Select a training split and start logging your progress.</p>
+              </div>
+
+              <div className="flex gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+                {['All', 'Push', 'Pull', 'Legs'].map((filter) => (
+                <button
+                  key={filter}
+                  className="px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-orange-500 text-slate-950 shadow-md shadow-orange-500/20"
+              >
+                  {filter}
+                </button>
+                ))}
+              </div>
+            </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md hover:border-orange-500/50 transition-all group flex flex-col justify-between ">
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-orange-500/10 text-orange-400 border border-orange-500/20 rounded-full text-xs font-semibold">
+                    Hypertrophy
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">45-60 min</span>
+                </div>
+
+                <h3 className="text-2xl font-black text-white group-hover:text-orange-400 transition-colors">
+                  Chest & Triceps Focus
+                </h3>
+                <p className="text-slate-400 text-sm mt-2 font-light">
+                  Heavy compound presses combined with targeted tricep isolation.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-slate-800/80 pt-4">
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Barbell Bench Press</span>
+                    <span className="text-slate-500 font-mono">4 x 8-10</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Incline Dumbell Press</span>
+                    <span className="text-slate-500 font-mono">3 x 10-12</span>
+                  </div>                
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Cable Chest Flyes</span>
+                    <span className="text-slate-500 font-mono">3 x 15</span>
+                  </div>                
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Tricep Rope Pushdowns</span>
+                    <span className="text-slate-500 font-mono">4 x 12-15</span>
+                  </div>                
+                </div>
+              </div>
+
+                
+              <button className="w-full mt-6 py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-bold rounded-xl shadow-lg shadow-orange-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer animate-pulse">
+                <Dumbbell size={18} />
+                <span>Start Session</span>
+              </button>
+            </div>
+            
+            <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md hover:border-amber-500/50 transition-all group flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full text-xs font-semibold">
+                    Strength
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">60-75 min</span>
+                </div>  
+
+                <h3 className="text-2xl font-black text-white group-hover:text-amber-400 transition-colors"> 
+                  Back & Biceps Power
+                </h3>
+                <p className="text-slate-400 text-sm mt-2 font-light">
+                  Heavy deadlifts, row variations and arm development.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-slate-800/80 pt-4">
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Conventional Deadlift</span>
+                    <span className="text-slate-500 font-mono">3 x 5</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Lat Pulldowns</span>
+                    <span className="text-slate-500 font-mono">4 x 10</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Seated Cable Rows</span>
+                    <span className="text-slate-500 font-mono">3 x 12</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Barbell Bicep Curls</span>
+                    <span className="text-slate-500 font-mono">3 x 10</span>
+                  </div>
+                </div>
+              </div>  
+
+              <button className="w-full mt-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <Dumbbell size={18}/>
+                <span>Start Session</span>
+              </button>
+            </div>
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md hover:border-amber-500/50 transition-all group flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full text-xs font-semibold">
+                    Endurance
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">50 min</span>
+                </div>  
+
+                <h3 className="text-2xl font-black text-white group-hover:text-amber-400 transition-colors"> 
+                  Legs & Core Crusher
+                </h3>
+                <p className="text-slate-400 text-sm mt-2 font-light">
+                  High volume lower body movements with abdominal finisher.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-slate-800/80 pt-4">
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Barbell Back Squat</span>
+                    <span className="text-slate-500 font-mono">4 x 8</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Romanian Deadlift</span>
+                    <span className="text-slate-500 font-mono">3 x 10</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Leg Press</span>
+                    <span className="text-slate-500 font-mono">3 x 15</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300"> 
+                    <span>Hanging Leg Raises</span>
+                    <span className="text-slate-500 font-mono">4 x 15</span>
+                  </div>
+                </div>
+              </div>  
+
+              <button className="w-full mt-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <Dumbbell size={18}/>
+                <span>Start Session</span>
+              </button>
+            </div>
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md hover:border-rose-500/50 transition-all group flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-full text-xs font-semibold">
+                    Power
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">40-50 min</span>
+                </div>
+
+                <h3 className="text-2xl font-black text-white group-hover:text-rose-400 transition-colors">
+                  Shoulders & Core Blast
+                </h3>
+                <p className="text-slate-400 text-sm mt-2 font-light">
+                  Overhead pressing power paired with a core stability finisher.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-slate-800/80 pt-4">
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Standing Overhead Press</span>
+                    <span className="text-slate-500 font-mono">4 x 6-8</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Lateral Raises</span>
+                    <span className="text-slate-500 font-mono">3 x 15</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Face Pulls</span>
+                    <span className="text-slate-500 font-mono">3 x 15</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Plank Hold</span>
+                    <span className="text-slate-500 font-mono">3 x 45s</span>
+                  </div>
+                </div>
+              </div>
+
+              <button className="w-full mt-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <Dumbbell size={18}/>
+                <span>Start Session</span>
+              </button>
+            </div>
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md hover:border-violet-500/50 transition-all group flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-violet-500/10 text-violet-400 border border-violet-500/20 rounded-full text-xs font-semibold">
+                    Full Body
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">55-65 min</span>
+                </div>
+
+                <h3 className="text-2xl font-black text-white group-hover:text-violet-400 transition-colors">
+                  Full Body Circuit
+                </h3>
+                <p className="text-slate-400 text-sm mt-2 font-light">
+                  Compound lifts across every muscle group for max efficiency.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-slate-800/80 pt-4">
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Trap Bar Deadlift</span>
+                    <span className="text-slate-500 font-mono">4 x 6</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Pull-Ups</span>
+                    <span className="text-slate-500 font-mono">3 x 8-10</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Dumbbell Lunges</span>
+                    <span className="text-slate-500 font-mono">3 x 12</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Push-Ups</span>
+                    <span className="text-slate-500 font-mono">3 x AMRAP</span>
+                  </div>
+                </div>
+              </div>
+
+              <button className="w-full mt-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <Dumbbell size={18}/>
+                <span>Start Session</span>
+              </button>
+            </div>
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md hover:border-cyan-500/50 transition-all group flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-full text-xs font-semibold">
+                    Conditioning
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">30-40 min</span>
+                </div>
+
+                <h3 className="text-2xl font-black text-white group-hover:text-cyan-400 transition-colors">
+                  HIIT Cardio Burn
+                </h3>
+                <p className="text-slate-400 text-sm mt-2 font-light">
+                  Fast-paced interval circuit built to torch calories and boost conditioning.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-slate-800/80 pt-4">
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Kettlebell Swings</span>
+                    <span className="text-slate-500 font-mono">5 x 20</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Box Jumps</span>
+                    <span className="text-slate-500 font-mono">5 x 10</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Battle Ropes</span>
+                    <span className="text-slate-500 font-mono">5 x 30s</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Mountain Climbers</span>
+                    <span className="text-slate-500 font-mono">5 x 30s</span>
+                  </div>
+                </div>
+              </div>
+
+              <button className="w-full mt-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <Dumbbell size={18}/>
+                <span>Start Session</span>
+              </button>
+            </div>
+            
+          </div>
+          </div>
         )}
+
+        
         
         {activeTab === "Habit Tracker" && (
-          <section className="p-10 min-h-screen flex flex-col items-center justify-center">
-            <h1 className="text-5xl font-black text-orange-500 mb-4">HABIT TRACKER</h1>
-            <p className="text-slate-400">Daily tracking of water, calorie, and workout streaks.</p>
-          </section>
+          <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 animate-fadeIn">
+
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
+              <div>
+                <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-400">
+                  HABIT TRACKER
+                </h1>
+                <p className="text-slate-400 mt-1 font-light">Build discipline with daily tracking and consistency monitoring.</p>
+              </div>
+
+              <div className="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3">
+                <Trophy size={18} className="text-amber-400" />  
+                <span className="text-sm font-semibold text-slate-300">
+                  Monthly Goal: 85% Completed
+                </span>
+              </div>          
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+              <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md flex flex-col justify-between">
+                <div>
+                  <h2 className="text-xl font-bold mb-2">Daily Completion</h2>
+                  <p className="text-xs text-slate-400 font-light mb-6">4 of 5 habits completed today</p>
+
+                  <div className="flex flex-col items-center justify-center my-4">
+                    <div className="relative w-36 h-36 flex items-center justify-center">
+                      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                        <path
+                          className="text-slate-800"
+                          strokeWidth="3.5"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155  0 0 1 0 -31.831"
+                        />
+                        <path
+                          className="text-orange-500 animate-circle-progress"
+                          strokeDasharray="80, 100"
+                          strokeWidth="3.5"
+                          strokeLineCap="round"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155  0 0 1 0 -31.831"
+                        />
+                      </svg>
+                      <div className="absolute flex flex-col items-center">
+                        <span className="text-3xl font-black">80%</span>
+                        <span className="text-[10px] text-slate-400 uppercase tracking-widest">Done</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-orange-500/10 border border-orange-500/20 rounded-2xl flex items-center justify-between mt-6">
+                  <div className="flex items-center gap-3">
+                    <Flame className="text-orange-500" size={24}/>
+                    <p className="text-sm font-bold text-white">12 Day Streak</p>
+                    <p className="text-xs text-slate-400">Keep it up!</p >
+                  </div>
+                </div>
+                <span className="text-xs px-2.5 py-1 rounded-md bg-orange-500 text-slate-950 font-bold">Active</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-2 bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md">
+              <h2 className="text-xl font-bold mb-6">Today's Habits</h2>
+
+              <div className="space-y-3">
+
+                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                      <Droplets size={22}/>
+                    </div>
+                    <div> 
+                      <p className="text-base font-bold text-white">Drink 3L Water</p>
+                      <p className="text-xs text-slate-400">Hydration target for recovery</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-emerald-400 font-mono font-semibold">3.0 / 3.0 L</span>
+                    <CheckCircle2 size={24} className="text-emerald-400"/>
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                      <Dumbbell size={22}/>
+                    </div>
+                    <div> 
+                      <p className="text-base font-bold text-white">Daily Workout</p>
+                      <p className="text-xs text-slate-400">Minimum 45 mins session</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-emerald-400 font-mono font-semibold">45 Mins</span>
+                    <CheckCircle2 size={24} className="text-emerald-400"/>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                      <Flame size={22}/>
+                    </div>
+                    <div> 
+                      <p className="text-base font-bold text-white">2,500 kcal Intake</p>
+                      <p className="text-xs text-slate-400">Clean caloric surplus</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-emerald-400 font-mono font-semibold">2,500 kcal</span>
+                    <CheckCircle2 size={24} className="text-emerald-400"/>
+                  </div>
+                </div>
+            
+                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                      <Activity size={22}/>
+                    </div>
+                    <div> 
+                      <p className="text-base font-bold text-white">8 Hours Sleep</p>
+                      <p className="text-xs text-slate-400">Optimal muscle recovery</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-emerald-400 font-mono font-semibold">8.2 Hours</span>
+                    <CheckCircle2 size={24} className="text-emerald-400"/>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-orange-500/30 bg-orange-500/5 rounded-2xl group transition-all cursor-pointer">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl">
+                      <CheckSquare size={22} />
+                    </div>
+                    <div>
+                      <p className="text-base font-bold text-white">10 Min Stretching</p>
+                      <p className="text-xs text-slate-400">Post-workout mobility</p>
+                    </div>
+                  </div>                   
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-amber-400 font-mono font-semibold">Pending</span>
+                    <Circle size={24} className="text-slate-600 group-hover:text-orange-500 transition-colors"/>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
         )}
         
         {activeTab === "Analytics" && (
