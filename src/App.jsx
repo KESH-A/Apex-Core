@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useInsertionEffect } from 'react'
 import './App.css'
 import ProfileImg from "./assets/Profile.jpg"
 import HeroImg from "./assets/Hero.jpg"
@@ -21,6 +21,68 @@ import {
 } from 'lucide-react'
 
 function App() {
+  const AnimatedNumber = ({value,suffix = ""}) =>{
+    const [count,setCount] = useState(0);
+
+
+      useEffect(() => {
+    let start = 0;
+    const end = parseInt(value);
+    const duration = 1000;
+    const increment = end / (duration / 16);
+
+    const timer  = setInterval(() => {
+      start += increment;
+      if (start >= end) {
+        setCount(end);
+        clearInterval(timer);
+      }else {
+        setCount(Math.floor(start));
+      }
+    }, 16);
+
+    return () => clearInterval(timer);
+  }, [value]);
+
+  return <span>{count.toLocaleString("en-EN")}{suffix}</span>;
+  };
+
+  const AnimatedProgressBar = ({percentage, colorClass}) =>{
+    const [width,setWidth] = useState("0%")
+
+    useInsertionEffect(() =>{
+      const timer = setTimeout(() => setWidth(percentage),100);
+      return () => clearTimeout(timer);
+    }, [percentage]);
+
+    return (
+      <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+        <div 
+          style={{width}}
+          className={`h-full transition-all duration-1000 ease-out ${colorClass}`}
+        />
+      </div>
+    );
+  };
+
+  const AnimatedProgressBarH = ({percentage, colorClass}) =>{
+  const [height,setHeight] = useState("0%")
+
+  useInsertionEffect(() =>{
+    const timer = setTimeout(() => setHeight(percentage),100);
+    return () => clearTimeout(timer);
+  }, [percentage]);
+
+  return (
+    <div className="w-full h-full bg-slate-800/50 rounded-lg overflow-hidden flex items-end">
+      <div 
+        style={{ height }}
+        className={`w-full transition-all duration-1000 ease-out ${colorClass}`}
+      />
+    </div>
+  );
+  };
+
   const [activeTab, setActiveTab] = useState(() => {
   return localStorage.getItem('apex_active_tab') || 'Home'
 })
@@ -30,6 +92,7 @@ function App() {
   const [dashboardKey, setDashboardKey] = useState(0)
   const [animateBars, setAnimateBars] = useState(false)
 
+
   const navItems = [
     { icon: LayoutDashboard, label: 'Dashboard' },
     { icon: Dumbbell, label: 'Workouts' },
@@ -38,7 +101,7 @@ function App() {
     { icon: Settings, label: 'Settings' },
   ]
 
- const handleTabChange = (label) => {
+const handleTabChange = (label) => {
   setAnimateBars(false); 
   setIsAnimating(true); 
 
@@ -61,6 +124,8 @@ function App() {
       setAnimateBars(true);
     }
   }, [activeTab]);
+
+
 
   return (
     <div className="bg-slate-950 min-h-screen text-white overflow-x-hidden relative">
@@ -109,7 +174,7 @@ function App() {
           <div className="absolute bottom-6 left-0 w-full px-4 flex items-center">
             <div className="flex items-center gap-2 group cursor-pointer">
               <div className="col-start-1 row-start-1 w-8 h-8 group-hover:scale-150 rounded-full bg-orange-500/20 text-orange-500 flex items-center justify-center font-bold text-sm border border-orange-500/30 transition-all duration-500">
-                <img src={ProfileImg} alt="Profile" className="w-full h-full bg-cover rounded-full" />
+                <img onClick={() => { handleTabChange("Settings")}} src={ProfileImg} alt="Profile" className="w-full h-full bg-cover rounded-full" />
               </div>
               <span
                 className={`col-start-1 row-start-1 transition-all duration-500 whitespace-nowrap font-medium text-sm text-slate-300 ml-10 ${
@@ -362,7 +427,7 @@ function App() {
         </div>
         )}
 
-{activeTab === "Workouts" && (
+        {activeTab === "Workouts" && (
           <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 animate-fadeIn">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
               <div>
@@ -645,179 +710,414 @@ function App() {
 
         
         
-        {activeTab === "Habit Tracker" && (
-          <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 animate-fadeIn">
+  {activeTab === "Habit Tracker" && (
+  <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 animate-fadeIn">
+    
+    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
+      <div>
+        <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-400">
+          HABIT TRACKER
+        </h1>
+        <p className="text-slate-400 mt-1 font-light">Build discipline with daily tracking and consistency monitoring.</p>
+      </div>
 
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
-              <div>
-                <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-400">
-                  HABIT TRACKER
-                </h1>
-                <p className="text-slate-400 mt-1 font-light">Build discipline with daily tracking and consistency monitoring.</p>
-              </div>
+      <div className="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3">
+        <Trophy size={18} className="text-amber-400" />
+        <span className="text-sm font-semibold text-slate-300">
+          Monthly Goal: 85% Completed
+        </span>
+      </div>
+    </div>
 
-              <div className="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3">
-                <Trophy size={18} className="text-amber-400" />  
-                <span className="text-sm font-semibold text-slate-300">
-                  Monthly Goal: 85% Completed
-                </span>
-              </div>          
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-              <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md flex flex-col justify-between">
-                <div>
-                  <h2 className="text-xl font-bold mb-2">Daily Completion</h2>
-                  <p className="text-xs text-slate-400 font-light mb-6">4 of 5 habits completed today</p>
-
-                  <div className="flex flex-col items-center justify-center my-4">
-                    <div className="relative w-36 h-36 flex items-center justify-center">
-                      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                        <path
-                          className="text-slate-800"
-                          strokeWidth="3.5"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155  0 0 1 0 -31.831"
-                        />
-                        <path
-                          className="text-orange-500 animate-circle-progress"
-                          strokeDasharray="80, 100"
-                          strokeWidth="3.5"
-                          strokeLineCap="round"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155  0 0 1 0 -31.831"
-                        />
-                      </svg>
-                      <div className="absolute flex flex-col items-center">
-                        <span className="text-3xl font-black">80%</span>
-                        <span className="text-[10px] text-slate-400 uppercase tracking-widest">Done</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 bg-orange-500/10 border border-orange-500/20 rounded-2xl flex items-center justify-between mt-6">
-                  <div className="flex items-center gap-3">
-                    <Flame className="text-orange-500" size={24}/>
-                    <p className="text-sm font-bold text-white">12 Day Streak</p>
-                    <p className="text-xs text-slate-400">Keep it up!</p >
-                  </div>
-                </div>
-                <span className="text-xs px-2.5 py-1 rounded-md bg-orange-500 text-slate-950 font-bold">Active</span>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md flex flex-col justify-between">
+        <div>
+          <h2 className="text-xl font-bold mb-2">Daily Completion</h2>
+          <p className="text-xs text-slate-400 font-light mb-6">4 of 5 habits completed today</p>
+          
+          <div className="flex flex-col items-center justify-center my-4">
+            <div className="relative w-36 h-36 flex items-center justify-center">
+              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                <path
+                  className="text-slate-800"
+                  strokeWidth="3.5"
+                  stroke="currentColor"
+                  fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+                <path
+                  className="text-orange-500 animate-circle-progress"
+                  strokeDasharray="80, 100"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  stroke="currentColor"
+                  fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+              </svg>
+              <div className="absolute flex flex-col items-center">
+                <span className="text-3xl font-black">80%</span>
+                <span className="text-[10px] text-slate-400 uppercase tracking-widest">Done</span>
               </div>
             </div>
-
-            <div className="lg:col-span-2 bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md">
-              <h2 className="text-xl font-bold mb-6">Today's Habits</h2>
-
-              <div className="space-y-3">
-
-                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
-                      <Droplets size={22}/>
-                    </div>
-                    <div> 
-                      <p className="text-base font-bold text-white">Drink 3L Water</p>
-                      <p className="text-xs text-slate-400">Hydration target for recovery</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-emerald-400 font-mono font-semibold">3.0 / 3.0 L</span>
-                    <CheckCircle2 size={24} className="text-emerald-400"/>
-                  </div>
-                </div>
-                
-                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
-                      <Dumbbell size={22}/>
-                    </div>
-                    <div> 
-                      <p className="text-base font-bold text-white">Daily Workout</p>
-                      <p className="text-xs text-slate-400">Minimum 45 mins session</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-emerald-400 font-mono font-semibold">45 Mins</span>
-                    <CheckCircle2 size={24} className="text-emerald-400"/>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
-                      <Flame size={22}/>
-                    </div>
-                    <div> 
-                      <p className="text-base font-bold text-white">2,500 kcal Intake</p>
-                      <p className="text-xs text-slate-400">Clean caloric surplus</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-emerald-400 font-mono font-semibold">2,500 kcal</span>
-                    <CheckCircle2 size={24} className="text-emerald-400"/>
-                  </div>
-                </div>
-            
-                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
-                      <Activity size={22}/>
-                    </div>
-                    <div> 
-                      <p className="text-base font-bold text-white">8 Hours Sleep</p>
-                      <p className="text-xs text-slate-400">Optimal muscle recovery</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-emerald-400 font-mono font-semibold">8.2 Hours</span>
-                    <CheckCircle2 size={24} className="text-emerald-400"/>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-orange-500/30 bg-orange-500/5 rounded-2xl group transition-all cursor-pointer">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl">
-                      <CheckSquare size={22} />
-                    </div>
-                    <div>
-                      <p className="text-base font-bold text-white">10 Min Stretching</p>
-                      <p className="text-xs text-slate-400">Post-workout mobility</p>
-                    </div>
-                  </div>                   
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-amber-400 font-mono font-semibold">Pending</span>
-                    <Circle size={24} className="text-slate-600 group-hover:text-orange-500 transition-colors"/>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
           </div>
-        )}
-        
-        {activeTab === "Analytics" && (
-          <section className="p-10 min-h-screen flex flex-col items-center justify-center">
-            <h1 className="text-5xl font-black text-orange-500 mb-4">ANALYTICS</h1>
-            <p className="text-slate-400">Weekly and monthly progress charts.</p>
-          </section>
-        )}
+        </div>
+
+        <div className="p-4 bg-orange-500/10 border border-orange-500/20 rounded-2xl flex items-center justify-between mt-6">
+          <div className="flex items-center gap-3">
+            <Flame className="text-orange-500" size={24} />
+            <div>
+              <p className="text-sm font-bold text-white">12 Day Streak</p>
+              <p className="text-xs text-slate-400">Keep it up!</p>
+            </div>
+          </div>
+          <span className="text-xs px-2.5 py-1 rounded-md bg-orange-500 text-slate-950 font-bold">Active</span>
+        </div>
+      </div>
+
+      <div className="lg:col-span-2 bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md">
+        <h2 className="text-xl font-bold mb-6">Today's Habits</h2>
+
+        <div className="space-y-3">
+          
+          <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+            <div className="flex items-center gap-4">
+              <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                <Droplets size={22} />
+              </div>
+              <div>
+                <p className="text-base font-bold text-white">Drink 3L Water</p>
+                <p className="text-xs text-slate-400">Hydration target for recovery</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-emerald-400 font-mono font-semibold">3.0 / 3.0 L</span>
+              <CheckCircle2 size={24} className="text-emerald-400" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+            <div className="flex items-center gap-4">
+              <div className="p-2.5 bg-orange-500/10 text-orange-400 rounded-xl">
+                <Dumbbell size={22} />
+              </div>
+              <div>
+                <p className="text-base font-bold text-white">Daily Workout</p>
+                <p className="text-xs text-slate-400">Minimum 45 mins session</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-orange-400 font-mono font-semibold">45 Mins</span>
+              <CheckCircle2 size={24} className="text-emerald-400" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+            <div className="flex items-center gap-4">
+              <div className="p-2.5 bg-sky-500/10 text-sky-400 rounded-xl">
+                <Flame size={22} />
+              </div>
+              <div>
+                <p className="text-base font-bold text-white">2,500 kcal Intake</p>
+                <p className="text-xs text-slate-400">Clean caloric surplus</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-sky-400 font-mono font-semibold">2,500 kcal</span>
+              <CheckCircle2 size={24} className="text-emerald-400" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-slate-800 rounded-2xl group hover:border-slate-700 transition-all cursor-pointer">
+            <div className="flex items-center gap-4">
+              <div className="p-2.5 bg-purple-500/10 text-purple-400 rounded-xl">
+                <Activity size={22} />
+              </div>
+              <div>
+                <p className="text-base font-bold text-white">8 Hours Sleep</p>
+                <p className="text-xs text-slate-400">Optimal muscle recovery</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-purple-400 font-mono font-semibold">8.2 Hours</span>
+              <CheckCircle2 size={24} className="text-emerald-400" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-orange-500/30 bg-orange-500/5 rounded-2xl group transition-all cursor-pointer">
+            <div className="flex items-center gap-4">
+              <div className="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl">
+                <CheckSquare size={22} />
+              </div>
+              <div>
+                <p className="text-base font-bold text-white">10 Min Stretching</p>
+                <p className="text-xs text-slate-400">Post-workout mobility</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-amber-400 font-mono font-semibold">Pending</span>
+              <Circle size={24} className="text-slate-600 group-hover:text-orange-500 transition-colors" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+)}
+
+{activeTab === "Analytics" && (
+  <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 animate-fadeIn">
+    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
+      <div>
+        <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-400">
+          PERFORMANCE ANALYTICS
+        </h1>
+        <p className="text-slate-400 mt-1 font-light">Track your volume growth, strength trends, and muscle group split.</p>
+      </div>
+
+      <div className="flex gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800"> 
+        {["Weekly","Monthly","Yearly"].map((period,idx) => (
+          <button
+            key={period}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              idx === 0 ? "bg-orange-500 text-slate-950 shadow-md shadow-orange-500/20" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            {period}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md flex flex-col justify-between">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h2 className="text-xl font-bold">Total Volume Load</h2>
+            <p className="text-xs text-slate-400">Weight moved per week (kg)</p>
+          </div>
+          <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+            +14.2% vs last month
+          </span>
+        </div>
+
+        <div className="flex items-end justify-between gap-3 h-56 pt-6 px-2 border-b border-slate-800/80 pb-4">
+          {[
+            {week: "W1", vol: "12.400kg", h: "45%"},
+            {week: "W2", vol: "14.400kg", h: "60%"},
+            {week: "W3", vol: "13.800kg", h: "55%"},
+            {week: "W4", vol: "16.500kg", h: "75%"},
+            {week: "W5", vol: "18.100kg", h: "88%"},
+            {week: "W6", vol: "19.800kg", h: "95%"},
+          ].map((item,idx) => (
+            <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer">
+              <span className="text-[10px] text-slate-400 font-mono opacity-0 group-hover:opacity-100 transition-opacity">
+                {item.vol}
+              </span>
+              <div className="w-full bg-slate-800 rounded-t-xl h-48 flex items-end p-1 overflow-hidden">
+                <AnimatedProgressBarH 
+                  percentage={item.h} 
+                  colorClass="w-full rounded-lg bg-gradient-to-t from-orange-600 via-amber-500 to-amber-400 group-hover:brightness-125" 
+                />                      
+              </div>
+              <span className="text-xs text-slate-400 font-medium">{item.week}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex justify-around pt-4 text-center">
+          <div>
+            <p className="text-xs text-slate-500">Avg Weekly Load</p>
+            <p className="text-lg font-bold text-white font-mono"><AnimatedNumber suffix=" kg" value={15800}/></p>
+          </div>
+          <div className="border-r border-slate-800"/>
+          <div>
+            <p className="text-xs text-slate-500">Peak Volume</p>
+            <p className="text-lg font-bold text-orange-400 font-mono"><AnimatedNumber suffix=" kg" value={19800}/></p>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md">
+          <h2 className="text-xl font-bold mb-4">Muscle Group Split</h2>
+
+          <div className="space-y-4">
+            <div>
+              <div className="flex justify-between text-xs font-semibold mb-1">
+                <span className="text-slate-300">Chest & Triceps</span>
+                <span className="text-orange-400 font-mono"><AnimatedNumber suffix=" %" value={35}/></span>
+              </div>
+              <AnimatedProgressBar percentage="35%" colorClass="bg-orange-500" />
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-semibold mb-1">
+                <span className="text-slate-300">Back & Biceps</span>
+                <span className="text-amber-400 font-mono"><AnimatedNumber suffix=" %" value={30}/></span>
+              </div>
+              <AnimatedProgressBar percentage="30%" colorClass="bg-amber-500" />
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-semibold mb-1">
+                <span className="text-slate-300">Legs & Calves</span>
+                <span className="text-emerald-400 font-mono"><AnimatedNumber suffix=" %" value={25}/></span>
+              </div>
+              <AnimatedProgressBar percentage="25%" colorClass="bg-emerald-500" />
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-semibold mb-1">
+                <span className="text-slate-300">Shoulders & Abs</span>
+                <span className="text-sky-400 font-mono"><AnimatedNumber suffix=" %" value={10}/></span>
+              </div>
+              <AnimatedProgressBar percentage="10%" colorClass="bg-sky-400" />
+            </div>
+          </div>                  
+        </div>
+
+        <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md">
+          <div className="flex items-center gap-2 mb-4">
+            <Trophy className="text-amber-400" size={20} />
+            <h2 className="text-xl font-bold">Personal Records</h2>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex justify-between items-center p-3 bg-slate-950/60 border border-slate-800 rounded-xl">
+              <span className="text-sm font-semibold text-slate-300">Bench Press</span>
+              <span className="text-sm font-bold text-orange-400 font-mono"><AnimatedNumber suffix=" kg" value={110}/></span>
+            </div>
+
+            <div className="flex justify-between items-center p-3 bg-slate-950/60 border border-slate-800 rounded-xl">
+              <span className="text-sm font-semibold text-slate-300">Squat</span>
+              <span className="text-sm font-bold text-amber-400 font-mono"><AnimatedNumber suffix=" kg" value={140}/></span>
+            </div>
+
+            <div className="flex justify-between items-center p-3 bg-slate-950/60 border border-slate-800 rounded-xl">
+              <span className="text-sm font-semibold text-slate-300">Deadlift</span>
+              <span className="text-sm font-bold text-emerald-400 font-mono"><AnimatedNumber suffix=" kg" value={175}/></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
         
         {activeTab === "Settings" && (
-          <section className="p-10 min-h-screen flex flex-col items-center justify-center">
-            <h1 className="text-5xl font-black text-orange-500 mb-4">SETTINGS</h1>
-            <p className="text-slate-400">Profile, notification, and system settings.</p>
-          </section>
-        )}
+          <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 animate-fadeIn">
+            <div className="border-b border-slate-800 pb-6">
+              <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-400">
+                SETTINGS
+              </h1>
+              <p className="text-slate-400 mt-1 font-light">Manage your preferences, profile data and app configuration.</p>
+            </div>
 
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="bg-slate-900/60 border border-s-lime-800 p-6 rounded-3xl backdrop-blur-md space-y-4">
+                  <h2 className="text-xl font-bold text-white mb-4">Profile Information</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Display Name</label>
+                      <input 
+                        type="text"
+                        defaultValue="Kerem"
+                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Email</label>
+                      <input 
+                        type="email"
+                        defaultValue="kerempermanow2@gmail.com"
+                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md space-y-4">
+                <h2 className="text-xl font-bold text-white mb-4">Fitness Goals</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                      <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Daily Calorie Target (kcal)</label>
+                      <input 
+                        type="number"
+                        defaultValue="2400"
+                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors"
+                      />
+                    </div>
+                  <div>
+                      <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Daily Water Target (Liters)</label>
+                      <input 
+                        type="number"
+                        step="0.1"
+                        defaultValue="3.0"
+                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md space-y-4">
+                  <h2 className="text-xl font-bold text-white mb-4">Preferences</h2>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+                      <div>
+                        <p className="text-sm font-semibold text-white">Push Notifications</p>
+                        <p className="text-xs text-slate-400">Receive daily reminders for workouts & habits.</p>
+                      </div>
+                      <input type="chechbox" defaultChecked className="accent-orange-500 w-5 h-5 cursor-pointer" />
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+                      <div>
+                        <p className="text-sm font-semibold text-white">Sound Effects</p>
+                        <p className="text-xs text-slate-400">Play audio cues on completed routines.</p>
+                      </div>
+                      <input type="checkbox" className="accent-orange-500 w-5 h-5 cursor-pointer" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-slate-900/60 border border-slate-800 p-6 rounded-3xl backdrop-blur-md flex flex-col justify-between h-fit space-y-6">
+                <div>
+                  <h2 className="text-xl font-bold text-white mb-2">Account Actions</h2>
+                  <p className="text-xs text-slate-400 mb-6">Manage your local storage data and session status.</p>
+
+                  <div className="space-y-3">
+                    <button
+                      onClick={() => {
+                        localStorage.removeItem("apex_active_tab");
+                        window.location.reload();
+                      }}
+                      className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                    > 
+                      Resert App Data
+                    </button>
+                    <button className="w-full py-3 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+
+                <button className="w-full py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-bold rounded-xl shadow-lg shadow-orange-500/20 hover:scale-[1.2] active:scale-[0.98] transition-all cursor-pointer">
+                      Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   )
 }
 
-export default App;
+export default App; 
