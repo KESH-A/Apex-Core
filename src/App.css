@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -9,7 +8,6 @@ button,
 [role="button"] {
   touch-action: manipulation;
 }
-
 
 @custom-variant hover {
   @media (hover: hover) {
@@ -100,7 +98,6 @@ button,
   animation: circleFill 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -116,7 +113,36 @@ button,
   animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Toast notification (workout started / settings saved / sign out) */
+@keyframes cardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-in {
+  animation: cardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cardOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+}
+
+.animate-card-out {
+  animation: cardOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
 @keyframes toastIn {
   0% {
     opacity: 0;

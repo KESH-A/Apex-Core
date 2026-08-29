@@ -299,6 +299,8 @@ function App() {
   const [isTouch, setIsTouch] = useState(false)
 
   const [workoutFilter, setWorkoutFilter] = useState('All')
+  const [displayedFilter, setDisplayedFilter] = useState('All')
+  const [cardsLeaving, setCardsLeaving] = useState(false)
   const [startedWorkoutId, setStartedWorkoutId] = useState(null)
 
   const [habits, setHabits] = useState(initialHabits)
@@ -331,7 +333,6 @@ function App() {
     mq.addEventListener('change', update)
     return () => mq.removeEventListener('change', update)
   }, [])
-
 
   useEffect(() => {
     const noop = () => {}
@@ -376,6 +377,16 @@ function App() {
     }
   }
 
+  const handleFilterChange = (filter) => {
+    if (filter === workoutFilter) return
+    setWorkoutFilter(filter) 
+    setCardsLeaving(true) 
+    setTimeout(() => {
+      setDisplayedFilter(filter)
+      setCardsLeaving(false)
+    }, 200)
+  }
+
   const handleStartSession = (workout) => {
     setStartedWorkoutId(workout.id)
     showToast(`💪 ${workout.title} started — crush it!`)
@@ -406,7 +417,7 @@ function App() {
   }
 
   const filteredWorkouts =
-    workoutFilter === 'All' ? workouts : workouts.filter((w) => w.category === workoutFilter)
+    displayedFilter === 'All' ? workouts : workouts.filter((w) => w.category === displayedFilter)
 
   const completedHabits = habits.filter((h) => h.done).length
   const habitPercent = Math.round((completedHabits / habits.length) * 100)
@@ -666,9 +677,9 @@ function App() {
                 <span className="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-full">Target: 5 Days</span>
               </div>
 
-              <div className="flex items-end justify-between gap-1.5 sm:gap-3 h-48 pt-6 px-2">
+              <div className="flex items-end justify-between gap-1 sm:gap-3 h-48 pt-6 px-2">
                 {weeklyActivity.map((item, idx) => (
-                  <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer">
+                  <div key={idx} className="flex-1 min-w-0 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer">
                     <div className="w-full bg-slate-800 rounded-t-xl h-full flex items-end p-1 overflow-hidden">
                       <div
                         style={{ height: item.h }}
@@ -750,7 +761,7 @@ function App() {
                 {workoutFilters.map((filter) => (
                   <button
                     key={filter}
-                    onClick={() => setWorkoutFilter(filter)}
+                    onClick={() => handleFilterChange(filter)}
                     className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${focusRing} ${
                       workoutFilter === filter
                         ? 'bg-orange-500 text-slate-950 shadow-md shadow-orange-500/20'
@@ -764,15 +775,18 @@ function App() {
             </div>
 
             {filteredWorkouts.length === 0 ? (
-              <div className="text-center py-16 text-slate-400">
+              <div className="text-center py-16 text-slate-400 animate-fadeIn">
                 No workouts match this filter yet.
               </div>
             ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredWorkouts.map((workout) => (
+            <div key={displayedFilter} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredWorkouts.map((workout, idx) => (
                 <div
                   key={workout.id}
-                  className={`bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md transition-all group flex flex-col justify-between ${workout.hoverBorder}`}
+                  style={{ animationDelay: cardsLeaving ? '0ms' : `${idx * 60}ms` }}
+                  className={`bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md transition-all group flex flex-col justify-between ${workout.hoverBorder} ${
+                    cardsLeaving ? 'animate-card-out' : 'animate-card-in'
+                  }`}
                 >
                   <div>
                     <div className="flex justify-between items-start mb-4">
@@ -902,29 +916,29 @@ function App() {
                         }}
                         role="button"
                         tabIndex={0}
-                        className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer active:scale-[0.99] ${focusRing} ${
+                        className={`flex items-center justify-between gap-3 p-4 rounded-2xl border transition-all cursor-pointer active:scale-[0.99] ${focusRing} ${
                           habit.done
                             ? 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
                             : 'bg-orange-500/5 border-orange-500/30'
                         }`}
                       >
-                        <div className="flex items-center gap-4">
-                          <div className={`p-2.5 rounded-xl ${habit.iconWrapClass}`}>
+                        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                          <div className={`shrink-0 p-2.5 rounded-xl ${habit.iconWrapClass}`}>
                             <Icon size={22} />
                           </div>
-                          <div>
-                            <p className={`text-base font-bold ${habit.done ? 'text-slate-300' : 'text-white'}`}>{habit.label}</p>
-                            <p className="text-xs text-slate-400">{habit.subtitle}</p>
+                          <div className="min-w-0">
+                            <p className={`text-sm sm:text-base font-bold truncate ${habit.done ? 'text-slate-300' : 'text-white'}`}>{habit.label}</p>
+                            <p className="text-xs text-slate-400 truncate">{habit.subtitle}</p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <span className={`text-xs font-mono font-semibold ${habit.done ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                          <span className={`hidden sm:inline text-xs font-mono font-semibold whitespace-nowrap ${habit.done ? 'text-emerald-400' : 'text-amber-400'}`}>
                             {habit.done ? habit.value : 'Pending'}
                           </span>
                           {habit.done ? (
-                            <CheckCircle2 size={24} className="text-emerald-400" />
+                            <CheckCircle2 size={24} className="text-emerald-400 shrink-0" />
                           ) : (
-                            <Circle size={24} className="text-slate-600" />
+                            <Circle size={24} className="text-slate-600 shrink-0" />
                           )}
                         </div>
                       </div>
@@ -977,10 +991,10 @@ function App() {
                   </span>
                 </div>
 
-                <div className="flex items-end justify-between gap-1.5 sm:gap-3 h-56 pt-6 px-2 border-b border-slate-800/80 pb-4">
+                <div className="flex items-end justify-between gap-1 sm:gap-3 h-56 pt-6 px-2 border-b border-slate-800/80 pb-4">
                   {currentAnalytics.volume.map((item) => (
-                    <div key={item.label} className="flex-1 flex flex-col items-center gap-2 h-full justify-end cursor-pointer">
-                      <span className="text-[9px] sm:text-[10px] text-slate-500 font-mono">
+                    <div key={item.label} className="flex-1 min-w-0 flex flex-col items-center gap-2 h-full justify-end cursor-pointer">
+                      <span className="hidden sm:block text-[10px] text-slate-500 font-mono whitespace-nowrap">
                         {item.vol}
                       </span>
                       <div className="w-full bg-slate-800 rounded-t-xl h-48 flex items-end p-1 overflow-hidden">
@@ -989,7 +1003,7 @@ function App() {
                           colorClass="w-full rounded-lg bg-gradient-to-t from-orange-600 via-amber-500 to-amber-400 hover:brightness-125"
                         />
                       </div>
-                      <span className="text-xs text-slate-400 font-medium">{item.label}</span>
+                      <span className="text-[10px] sm:text-xs text-slate-400 font-medium truncate w-full text-center">{item.label}</span>
                     </div>
                   ))}
                 </div>
